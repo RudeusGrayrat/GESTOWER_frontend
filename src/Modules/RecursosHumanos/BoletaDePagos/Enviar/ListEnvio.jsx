@@ -14,7 +14,7 @@ const ListEnvio = ({ fetchData, enviarCorreo }) => {
       />
       <Column field="colaborador.lastname" header="Apellidos del Colaborador" />
       <Column field="colaborador.name" header="Nombres del Colaborador" />
-      <Column field="colaborador.business" header="Empresa" />
+      <Column field="empresaColaborador.razonSocial" header="Empresa" />
       <Column field="colaborador.email" header="Correo Electrónico" />
 
       <Column

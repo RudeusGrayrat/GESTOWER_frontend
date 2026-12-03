@@ -24,6 +24,7 @@ const EditBoletaDePagos = ({ setShowEdit, selected, reload }) => {
   const [form, setForm] = useState({
     ...selected,
     colaborador: colaboradorName,
+    empresaColaborador: selected?.empresaColaborador?.razonSocial || "",
     fechaBoletaDePago: selected?.fechaBoletaDePago
       ?.split("/")
       .reverse()

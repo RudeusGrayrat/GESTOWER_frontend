@@ -83,6 +83,14 @@ const ListBoletaDePagos = ({
       <Column field="colaborador.name" header="Nombres del Colaborador" />
       <Column field="empresaColaborador.razonSocial" header="Empresa" />
       <Column
+        header="Caso excepcional"
+        body={(rowData) => rowData.esBoletaFraccionada ? (
+          <span title={rowData.motivoExcepcional || "Boleta fraccionada entre empresas"} className="text-amber-700 font-medium">
+            Sí
+          </span>
+        ) : "—"}
+      />
+      <Column
         field="envio"
         body={(rowData) => {
           return <span>{rowData.envio || "-----"}</span>;

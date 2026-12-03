@@ -137,7 +137,9 @@ const Enviar = () => {
             (sum, descuento) => sum + descuento.monto,
             0
           );
-          const findBusiness = business.find((b) => b.razonSocial === data.colaborador.business);
+          // La empresa de la boleta es histórica: puede diferir de la empresa
+          // actual del colaborador en casos de planilla fraccionada.
+          const findBusiness = data.empresaColaborador || business.find((b) => b.razonSocial === data.colaborador.business);
           const total = parseFloat((totalIngresos - totalDescuentos).toFixed(2));
           const suspensiones = (data.suspensionesLaborales || []).map((suspension) => ({
             tipoSuspension: suspension.tipoSuspension || "NINGUNA",
@@ -187,7 +189,7 @@ const Enviar = () => {
             dataDocx: dataFull,
             email: item.colaborador.email,
             fechaBoletaDePago: item.fechaBoletaDePago,
-            empresa: item.colaborador.business,
+            empresa: item.empresaColaborador?.razonSocial || item.colaborador.business,
             colaborador:
               item.colaborador.lastname + " " + item.colaborador.name,
             boletaId: item._id,

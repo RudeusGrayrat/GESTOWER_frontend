@@ -16,7 +16,8 @@ const fechaActualLima = () => {
 
 const VerificarManifiesto = ({ setShowVerify, selected, reload }) => {
     const [comentario, setComentario] = useState("");
-    const [destinoFinal, setDestinoFinal] = useState({ tipoManejo: "", cantidadEntregada: "", observaciones: "" });
+    const [destinoFinal, setDestinoFinal] = useState({ tipoManejo: [], cantidadEntregada: "", observaciones: "" });
+    const [actualizarPesos, setActualizarPesos] = useState(false);
     const [otrosManejos, setOtrosManejos] = useState(otrosVacios);
     const [fechaDevolucion, setFechaDevolucion] = useState(fechaActualLima);
     const [responsableDestinoId, setResponsableDestinoId] = useState("");
@@ -63,7 +64,7 @@ const VerificarManifiesto = ({ setShowVerify, selected, reload }) => {
         }
         if (nuevoEstado === "APROBADO") {
             if (!mostrarCierreDestino) { setMostrarCierreDestino(true); return; }
-            if (!destinoFinal.tipoManejo || destinoFinal.cantidadEntregada === "" || Number(destinoFinal.cantidadEntregada) < 0) {
+            if (!destinoFinal.tipoManejo?.length || destinoFinal.cantidadEntregada === "" || Number(destinoFinal.cantidadEntregada) < 0) {
                 sendMessage("Completa el tipo de manejo y la cantidad entregada por el destino.", "Advertencia");
                 return;
             }
@@ -75,7 +76,7 @@ const VerificarManifiesto = ({ setShowVerify, selected, reload }) => {
         setLoading(true);
         try {
             const response = await axios.patch(`/certificaciones/verificarManifiesto/${selected._id}`, {
-                estado: nuevoEstado, observaciones: comentario, destinoFinal, otrosManejos, responsableDestinoId, fechaDevolucion,
+                estado: nuevoEstado, observaciones: comentario, destinoFinal, otrosManejos, responsableDestinoId, fechaDevolucion, actualizarPesos,
             });
             sendMessage(response.data.message, response.data.type || "Correcto");
             reload();
@@ -110,9 +111,10 @@ const VerificarManifiesto = ({ setShowVerify, selected, reload }) => {
                             <div><span className="block text-slate-500">Registro EO-RS</span><strong>{destino?.codigoRegistroEors || "—"}</strong></div>
                         </div>
                         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                            <label className="text-sm font-medium text-slate-700">Tipo de manejo *<select value={destinoFinal.tipoManejo} onChange={(event) => actualizarDestino("tipoManejo", event.target.value)} className={inputClass}><option value="">Seleccionar</option><option value="TRATAMIENTO">Tratamiento</option><option value="DISPOSICIÓN FINAL">Disposición final</option><option value="VALORIZACIÓN">Valorización</option></select></label>
+                            <fieldset className="text-sm font-medium text-slate-700"><legend>Tipo de manejo *</legend><div className="mt-2 flex flex-wrap gap-4">{[["TRATAMIENTO", "Tratamiento"], ["DISPOSICIÓN FINAL", "Disposición final"], ["VALORIZACIÓN", "Valorización"]].map(([valor, etiqueta]) => <label key={valor} className="flex items-center gap-2 font-normal"><input type="checkbox" checked={destinoFinal.tipoManejo.includes(valor)} onChange={() => actualizarDestino("tipoManejo", destinoFinal.tipoManejo.includes(valor) ? destinoFinal.tipoManejo.filter((tipo) => tipo !== valor) : [...destinoFinal.tipoManejo, valor])} />{etiqueta}</label>)}</div></fieldset>
                             <label className="text-sm font-medium text-slate-700">Cantidad entregada (toneladas) *<input type="number" min="0" step="0.01" value={destinoFinal.cantidadEntregada} onChange={(event) => actualizarDestino("cantidadEntregada", event.target.value)} className={inputClass} /></label>
                         </div>
+                        <label className="flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"><input type="checkbox" checked={actualizarPesos} onChange={(event) => setActualizarPesos(event.target.checked)} />Actualizar cantidad declarada y cantidad recibida con el peso recepcionado en destino.</label>
                         <label className="block text-sm font-medium text-slate-700">Fecha de devolución *<input type="date" value={fechaDevolucion} onChange={(event) => setFechaDevolucion(event.target.value)} className={inputClass} /></label>
                         <label className="block text-sm font-medium text-slate-700">Observaciones del destino<textarea value={destinoFinal.observaciones} onChange={(event) => actualizarDestino("observaciones", event.target.value)} rows={3} className={inputClass} /></label>
                         <div className="border-t border-blue-200 pt-4"><label className="block text-sm font-medium text-slate-700">Responsable EO-RS que firma la recepción *<select value={responsableDestinoId} onChange={(event) => setResponsableDestinoId(event.target.value)} className={inputClass}><option value="">Seleccionar</option>{responsablesConFirma.map((responsable) => <option key={responsable._id} value={responsable._id}>{responsable.nombre} · DNI {responsable.dni || "—"} · {responsable.cargo || "Sin cargo"}</option>)}</select></label>{!responsablesConFirma.length && <p className="mt-2 text-sm text-rose-600">El destino no tiene responsables con firma vigente. Registra la firma en Destinos antes de aprobar.</p>}</div>

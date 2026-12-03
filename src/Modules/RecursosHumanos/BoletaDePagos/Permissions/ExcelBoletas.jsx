@@ -49,13 +49,30 @@ const ExcelBoletas = () => {
           workbook.Sheets["APORTACIONES DEL EMPLEADOR"]
         );
 
-        // 🔹 Función para agrupar por documento
+        const normalizarClave = (valor) => String(valor || "").trim().toUpperCase();
+        const claveBoleta = (row) => {
+          const documento = row["N° documento"]?.toString() || "";
+          const empresa = row["RUC Empresa"] || row["RUC empresa"] || row["Empresa"] || "";
+          const periodo = row["Fecha de la Boleta"] || "";
+          return [documento, normalizarClave(empresa), normalizarClave(periodo)].join("|");
+        };
+        const claveDocumento = (row) => `${row["N° documento"]?.toString() || ""}||`;
+        const claveEmpresa = (row) => {
+          const documento = row["N° documento"]?.toString() || "";
+          const empresa = row["RUC Empresa"] || row["RUC empresa"] || row["Empresa"] || "";
+          return [documento, normalizarClave(empresa), ""].join("|");
+        };
+
+        // Agrupa por documento, empresa y periodo. Los archivos antiguos sin
+        // estas columnas conservan el agrupamiento histórico por documento.
         const agrupar = (rows, keyCodigo = "Codigo Plame") => {
           const map = {};
           rows.forEach((row) => {
-            const doc = row["N° documento"]?.toString();
-            if (!map[doc]) map[doc] = [];
-            map[doc].push({
+            const clave = claveBoleta(row);
+            const claveCompatibilidad = claveDocumento(row);
+            const claveEmpresaFila = claveEmpresa(row);
+            if (!map[clave]) map[clave] = [];
+            map[clave].push({
               datosContables: row[keyCodigo]?.toString(),
               concepto: row["Concepto"]?.toString(),
               conceptoPersonalizado: Boolean(row["Concepto"]),
@@ -69,6 +86,8 @@ const ExcelBoletas = () => {
                 return Number(parsed.toFixed(2));
               })()?.toString(),
             });
+            if (!map[claveCompatibilidad]) map[claveCompatibilidad] = map[clave];
+            if (!map[claveEmpresaFila]) map[claveEmpresaFila] = map[clave];
           });
           return map;
         };
@@ -88,16 +107,26 @@ const ExcelBoletas = () => {
             if (!colaborador) return null;
             console.log("Colaborador encontrado:", colaborador);
 
+            const empresaEmisora = row["RUC Empresa"] || row["RUC empresa"] || row["Empresa"] || colaborador.business;
+            const clave = claveBoleta(row);
+            const claveCompatibilidad = claveDocumento(row);
+            const claveEmpresaFila = claveEmpresa(row);
             return {
               colaborador: colaborador,
+              empresaColaborador: empresaEmisora?.toString(),
+              motivoExcepcional: row["Motivo excepcional"]?.toString() || (
+                empresaEmisora?.toString() !== colaborador.business
+                  ? "Boleta fraccionada importada desde Excel"
+                  : ""
+              ),
               diasTrabajados: row["Dias Trabajados"]?.toString(),
               fechaBoletaDePago: row["Fecha de la Boleta"]?.toString(),
               diasSubsidiados: "0",
               horasTrabajadas: "192",
               diasNoLaborales: "0",
-              remuneraciones: remuneracionesMap[documento] || [],
-              descuentosAlTrabajador: descuentosMap[documento] || [],
-              aportacionesDelEmpleador: aportacionesMap[documento] || [],
+              remuneraciones: remuneracionesMap[clave] || remuneracionesMap[claveEmpresaFila] || remuneracionesMap[claveCompatibilidad] || [],
+              descuentosAlTrabajador: descuentosMap[clave] || descuentosMap[claveEmpresaFila] || descuentosMap[claveCompatibilidad] || [],
+              aportacionesDelEmpleador: aportacionesMap[clave] || aportacionesMap[claveEmpresaFila] || aportacionesMap[claveCompatibilidad] || [],
             };
           })
           .filter(Boolean);
@@ -145,6 +174,9 @@ const ExcelBoletas = () => {
     <div>
       <PopUp deshabilitar={deshabilitar} />
       <CardPlegable title="Subir Boletas desde Excel">
+        <p className="mb-3 text-sm text-slate-600">
+          Para registrar dos boletas del mismo colaborador y mes, agrega la columna <b>Empresa</b> o <b>RUC Empresa</b> en la hoja BOLETA DE PAGO. Inclúyela también en las hojas de conceptos si los importes son distintos por empresa.
+        </p>
         <div className="flex items-center border rounded-lg px-4">
           <input
             type="file"

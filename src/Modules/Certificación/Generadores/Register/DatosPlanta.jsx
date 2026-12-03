@@ -114,11 +114,11 @@ const DatosPlanta = ({ set, initialData }) => {
 
             {/* Sector */}
             <Input
-                label="Sector"
+                label="Sector / Subsector"
                 name="sector"
                 value={form.sector}
                 setForm={setForm}
-                placeholder="Escriba el sector"
+                placeholder="Ej.: Sector industrial / manufactura"
             />
             <Input
                 label="Coordenada Norte"

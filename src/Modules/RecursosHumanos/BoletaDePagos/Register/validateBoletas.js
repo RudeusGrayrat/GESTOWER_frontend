@@ -5,6 +5,8 @@ const useValidation = (initialFormData) => {
   const [error, setError] = useState({
     fechaBoletaDePago: false,
     colaborador: false,
+    empresaColaborador: false,
+    motivoExcepcional: false,
     envio: false,
     recepcion: false,
     diasTrabajados: false,
@@ -23,6 +25,10 @@ const useValidation = (initialFormData) => {
     const newError = {
       fechaBoletaDePago: formData.fechaBoletaDePago === "",
       colaborador: formData.colaborador === "",
+      empresaColaborador: false,
+      // El backend compara la empresa elegida contra la empresa principal del
+      // colaborador y exige el motivo solo cuando realmente es excepcional.
+      motivoExcepcional: false,
       envio: formData.envio === "",
       recepcion: formData.recepcion === "",
       diasTrabajados: formData.diasTrabajados === "",

@@ -17,6 +17,7 @@ import { useAuth } from "../../../../context/AuthContext";
 import {
   getDatosContables,
   getEmployees,
+  getBusiness,
 } from "../../../../redux/modules/Recursos Humanos/actions";
 import useSendMessage from "../../../../recicle/senMessage";
 
@@ -34,10 +35,14 @@ const RegisterBoletaDePagos = ({ formInitial, setFormEdit }) => {
   const colaboradores = useSelector(
     (state) => state.recursosHumanos.allEmployees
   );
+  const empresas = useSelector((state) => state.recursosHumanos.business);
 
   useEffect(() => {
     if (colaboradores.length === 0) dispatch(getEmployees());
   }, [colaboradores]);
+  useEffect(() => {
+    if (empresas.length === 0) dispatch(getBusiness());
+  }, [dispatch, empresas.length]);
 
   const colaboradorName = colaboradores.map(
     (colaborador) => colaborador?.lastname + " " + colaborador?.name
@@ -48,6 +53,8 @@ const RegisterBoletaDePagos = ({ formInitial, setFormEdit }) => {
       ? formInitial
       : {
         colaborador: "",
+        empresaColaborador: "",
+        motivoExcepcional: "",
         diasTrabajados: "",
         fechaBoletaDePago: "",
         diasSubsidiados: "0",
@@ -115,6 +122,7 @@ const RegisterBoletaDePagos = ({ formInitial, setFormEdit }) => {
           const newForm = {
             ...form,
             colaborador: colaboradorId,
+            empresaColaborador: form.empresaColaborador || colaboradorId?.business,
             fechaBoletaDePago: dayjs(form.fechaBoletaDePago)?.format("MM/YYYY"),
           };
           await postBoletasDePago(newForm);
@@ -136,6 +144,8 @@ const RegisterBoletaDePagos = ({ formInitial, setFormEdit }) => {
           colaboradores={colaboradorName}
           error={error}
           form={form}
+          empresas={empresas.map((empresa) => empresa.razonSocial)}
+          colaboradorSeleccionado={colaboradores.find((colaborador) => colaborador?.lastname + " " + colaborador?.name === form.colaborador)}
         />
       </CardPlegable>
       <CardPlegable title="Remuneraciones">

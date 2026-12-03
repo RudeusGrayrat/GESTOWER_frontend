@@ -1,7 +1,10 @@
 import Input from "../../../../recicle/Inputs/Inputs";
 import { tipoTrabajadorOptions } from "../../utils/tipoTrabajadorOptions";
 
-const DatosBasicos = ({ form, setForm, error, colaboradores }) => {
+const DatosBasicos = ({ form, setForm, error, colaboradores, empresas, colaboradorSeleccionado }) => {
+  const empresaPrincipal = colaboradorSeleccionado?.business || "";
+  const empresaEmisora = form.empresaColaborador || empresaPrincipal;
+  const esCasoExcepcional = Boolean(empresaEmisora && empresaPrincipal && empresaEmisora !== empresaPrincipal);
   return (
     <div className="flex flex-wrap">
       <Input
@@ -13,6 +16,28 @@ const DatosBasicos = ({ form, setForm, error, colaboradores }) => {
         setForm={setForm}
         errorOnclick={error.colaborador}
       />
+      <Input
+        label="Empresa emisora"
+        type="select"
+        name="empresaColaborador"
+        options={empresas}
+        value={empresaEmisora}
+        setForm={setForm}
+        errorOnclick={error.empresaColaborador}
+      />
+      {esCasoExcepcional && (
+        <div className="flex flex-col w-full px-3 py-2">
+          <label className="text-sm font-medium text-amber-700">Caso excepcional: boleta fraccionada entre empresas</label>
+          <textarea
+            className="mt-1 min-h-20 rounded-md border px-3 py-2"
+            name="motivoExcepcional"
+            placeholder="Ej.: Cambio temporal de empresa del 01 al 15 del mes"
+            value={form.motivoExcepcional || ""}
+            onChange={(event) => setForm((prev) => ({ ...prev, motivoExcepcional: event.target.value }))}
+          />
+          {error.motivoExcepcional && <span className="text-sm text-red-500">Indica el motivo del caso excepcional.</span>}
+        </div>
+      )}
       <Input
         label="Fecha De Boleta"
         type="month"

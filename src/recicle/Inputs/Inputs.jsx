@@ -272,6 +272,7 @@ const Input = ({
               }}
               placeholder={label}
               dropdown
+                            forceSelection={false}
               className={estilo + " p-0!"}
               onChange={(e) => {
                 if (e.value?.value === "OTRO") {
