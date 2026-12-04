@@ -10,10 +10,9 @@ import useSendMessage from "../../../../recicle/senMessage";
 import { Dropdown } from "primereact/dropdown";
 
 const COPIAS_MANIFIESTO = [
-  { value: "AUTORIDAD", label: "Original — Autoridad competente", color: "#D9EAD3" },
-  { value: "GENERADOR", label: "Primera copia — Generador", color: "#FFFFFF" },
-  { value: "TRANSPORTISTA", label: "Segunda copia — EPS-RS transportista", color: "#FFF2CC" },
-  { value: "DESTINO_FINAL", label: "Tercera copia — Disposición final", color: "#DDEBF7" },
+  { value: "GENERADOR", label: "Manifiesto verde — Generador", color: "#D9EAD3" },
+  { value: "TRANSPORTISTA", label: "Manifiesto blanco — Transportista", color: "#FFFFFF" },
+  { value: "DESTINO_FINAL", label: "Manifiesto amarillo — Infraestructura de disposición final", color: "#FFF2CC" },
 ];
 
 
